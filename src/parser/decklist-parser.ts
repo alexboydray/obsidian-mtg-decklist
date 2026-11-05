@@ -104,11 +104,15 @@ function extractTrailingTags(rest: string): { name: string; tags: string[] } {
  * Pull an optional trailing printing specifier off a card name, in the
  * Moxfield/MTGO style `(SET) COLLECTOR_NUMBER` — e.g. `Ancient Den (MRD) 278`.
  * The set code is 3-5 alphanumerics; the collector number may contain a letter
- * suffix (e.g. `123a`) or star (`★`). Returns the cleaned name plus the parts.
+ * suffix (e.g. `123a`) or star (`★`), and may carry a source-set prefix as used
+ * by The List — e.g. `Clock of Omens (PLST) M13-202`. Returns the cleaned name
+ * plus the parts.
  */
 function extractSetPrinting(rest: string): { name: string; set?: string; collectorNumber?: string } {
 	const working = rest.trim();
-	const m = working.match(/^(.*\S)\s+\(([A-Za-z0-9]{3,5})\)\s+([0-9]+[A-Za-z★]?)$/);
+	const m = working.match(
+		/^(.*\S)\s+\(([A-Za-z0-9]{3,5})\)\s+((?:[A-Za-z0-9]{2,5}-)?[0-9]+[A-Za-z★]?)$/,
+	);
 	if (!m) return { name: working };
 	return {
 		name: (m[1] ?? "").trim(),
